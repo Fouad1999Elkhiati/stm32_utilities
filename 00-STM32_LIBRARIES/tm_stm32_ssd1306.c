@@ -124,6 +124,18 @@ void TM_SSD1306_UpdateScreen(void) {
 	}
 }
 
+uint8_t TM_SSD1306_UpdatePage(uint8_t page) {
+	if (page >= SSD1306_HEIGHT / 8) {
+		return 0;
+	}
+	/* Abort at the first failure so a faulty bus costs one timeout, not four */
+	if (SSD1306_WRITECOMMAND(0xB0 + page) != TM_I2C_Result_Ok) return 0;
+	if (SSD1306_WRITECOMMAND(0x00) != TM_I2C_Result_Ok) return 0;
+	if (SSD1306_WRITECOMMAND(0x10) != TM_I2C_Result_Ok) return 0;
+	if (TM_I2C_WriteMulti(SSD1306_I2C, SSD1306_I2C_ADDR, 0x40, &SSD1306_Buffer[SSD1306_WIDTH * page], SSD1306_WIDTH) != TM_I2C_Result_Ok) return 0;
+	return 1;
+}
+
 void TM_SSD1306_ToggleInvert(void) {
 	uint16_t i;
 	

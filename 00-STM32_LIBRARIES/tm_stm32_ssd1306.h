@@ -190,6 +190,15 @@ uint8_t TM_SSD1306_Init(void);
 void TM_SSD1306_UpdateScreen(void);
 
 /**
+ * @brief  Sends one 128-byte page (8 pixel rows) of the RAM buffer to the display
+ * @note   Lets a scheduler spread a full refresh over 8 short bus transactions
+ *         (~3.5 ms each at 400 kHz) instead of one ~25 ms transfer.
+ * @param  page: Page number, 0 to (SSD1306_HEIGHT / 8 - 1)
+ * @retval 1 on success, 0 on I2C error or invalid page (stops at the first failed transfer)
+ */
+uint8_t TM_SSD1306_UpdatePage(uint8_t page);
+
+/**
  * @brief  Toggles pixels invertion inside internal RAM
  * @note   @ref TM_SSD1306_UpdateScreen() must be called after that in order to see updated LCD screen
  * @param  None
